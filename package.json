@@ -1,0 +1,26 @@
+{
+  "name": "cipherchat",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=@cipherchat/mobile",
+    "mobile:android": "npm run android --workspace=@cipherchat/mobile",
+    "mobile:ios": "npm run ios --workspace=@cipherchat/mobile",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "eslint": "^8.19.0",
+    "prettier": "^2.8.8",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">= 22.11.0",
+    "npm": ">= 10.0.0"
+  }
+}

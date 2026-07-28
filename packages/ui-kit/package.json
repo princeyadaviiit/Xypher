@@ -1,0 +1,20 @@
+{
+  "name": "@cipherchat/ui-kit",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared UI components and design system for CipherChat",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "lint": "eslint src/"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-native": ">=0.86.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "typescript": "^5.8.3"
+  }
+}
