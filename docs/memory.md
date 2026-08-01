@@ -3,17 +3,21 @@
 > Read this first, every session. Update it before ending every session. See `CLAUDE.md §5` for the update rules.
 
 ## Current State
-- **Active phase:** Phase 4 (Full 1:1 Chat Features - V1.0 Milestone) — ✅ BUILD COMPLETE
-- **Status:** Android debug APK successfully built (137.05 MB, 3m 49s build time). All Phase 4 deliverables implemented: full 1:1 chat with reactions, replies, typing indicators, contact management via Messaging ID/QR code. Database encrypted with AES-256 via react-native-keychain. All native modules compiled and linked successfully. Ready for device testing.
-- **Blockers / open questions:** Phase 1 crypto module still untested (needs macOS for iOS, Android Studio for full validation). Phase 3 networking not implemented (currently using mock network store). Cannot ship or proceed to Phase 5 until Phase 1 + Phase 3 are validated per Phases.md gates.
-- **Last touched files/areas:** android/app/build.gradle (final build), docs/PHASE4_COMPLETE.md (completion documentation)
+- **Active phase:** Phase 0 (Web Platform Pivot + Onion Routing Spike) — 🔄 DOCUMENTATION COMPLETE, IMPLEMENTATION NEXT
+- **Status:** Major architectural pivot completed (2026-08-01). Replaced React Native with React web app, added onion-routing layer for metadata protection, enforced blockchain isolation by construction. All core documentation updated: TRD.md, PRD.md, Architecture.md fully rewritten for web. ADR 001 (onion-routing) written with detailed threat model. Ready to begin Phase 0 spike: prototype onion routing client, measure latency/overhead, make go/no-go decision.
+- **Blockers / open questions:** React Native mobile app archived (apps/mobile → archive/mobile-rn pending file handle release). Need to create web client structure (apps/web) and begin onion routing prototype. Phase 0 exit criteria: onion routing spike successful with <1s p95 latency.
+- **Last touched files/areas:** docs/TRD.md (complete rewrite), docs/PRD.md (added blockchain isolation principle), docs/Architecture.md (complete rewrite with onion routing + threat model), docs/adr/001-onion-routing.md (created), archive/README.md (created)
 
 ## Key Decisions Log
-- 2026-07-28 — Frontend framework set to React Native (supersedes original Flutter assumption in the earliest PRD draft). See `PRD.md` Document Status note.
-- 2026-07-28 — Decided against running js-waku/js-libp2p in the RN JS thread; native go-waku/nwaku bridge is the target, with a WebSocket relay fallback for MVP. See `TRD.md §2`.
-- 2026-07-28 — **Crypto module approach validated**: libsodium + JSI/TurboModules is feasible and will meet <100ms performance requirement. See `docs/spike-crypto-module.md`.
-- 2026-07-28 — **P2P networking decision**: WebSocket relay for V1.0 MVP, migrate to native go-waku in V2.0. Rationale: de-risk critical path, faster time-to-MVP, E2E encryption preserved. See `docs/spike-waku-p2p.md`.
-- 2026-07-28 — **Double Ratchet implementation**: Simplified version for Phase 1 provides forward secrecy with unique message keys. Full DH ratchet step (for break-in recovery on direction change) deferred to Phase 2. Out-of-order message handling (skipped message keys) also deferred.
+- 2026-07-28 — Frontend framework set to React Native (supersedes original Flutter assumption in the earliest PRD draft). See `PRD.md` Document Status note. **[SUPERSEDED by 2026-08-01 web pivot]**
+- 2026-07-28 — Decided against running js-waku/js-libp2p in the RN JS thread; native go-waku/nwaku bridge is the target, with a WebSocket relay fallback for MVP. See `TRD.md §2`. **[SUPERSEDED by 2026-08-01 web pivot]**
+- 2026-07-28 — **Crypto module approach validated**: libsodium + JSI/TurboModules is feasible and will meet <100ms performance requirement. See `docs/spike-crypto-module.md`. **[ADAPTED for web: libsodium.js WASM]**
+- 2026-07-28 — **P2P networking decision**: WebSocket relay for V1.0 MVP, migrate to native go-waku in V2.0. Rationale: de-risk critical path, faster time-to-MVP, E2E encryption preserved. See `docs/spike-waku-p2p.md`. **[SUPERSEDED by onion-routed relays]**
+- 2026-07-28 — **Double Ratchet implementation**: Simplified version for Phase 1 provides forward secrecy with unique message keys. Full DH ratchet step (for break-in recovery on direction change) deferred to Phase 2. Out-of-order message handling (skipped message keys) also deferred. **[PRESERVED for web]**
+- **2026-08-01 — PLATFORM PIVOT: React Native → React Web**: Rationale: broader accessibility (any browser), simpler crypto integration (libsodium.js WASM), onion routing feasibility, Tor Browser compatibility. Trade-offs: no hardware keystore (passphrase-based), no native push (tab must be open V1.0), no biometric unlock. See `TRD.md §2`, `Architecture.md §11`.
+- **2026-08-01 — ONION ROUTING FOR METADATA PROTECTION**: 3-hop application-layer onion routing (Session Messenger model) prevents single relay from correlating sender IP with destination. Detailed spec in `docs/adr/001-onion-routing.md`. NEW protocol composition requiring security audit. Threat model documents limitations (global passive adversary, compromised Guard, etc.). See `Architecture.md §3-4`.
+- **2026-08-01 — BLOCKCHAIN ISOLATION BY CONSTRUCTION**: Architectural principle enforced: blockchain features opt-in and isolated, not just off by default. Zero wallet prompts in messaging flow. Code-level enforcement via lint rules. Messaging ID crypto-derived (not chain-derived). See `PRD.md §2.5`, `Architecture.md §5`.
+- **2026-08-01 — PASSPHRASE-BASED KEY STORAGE**: Browser has no hardware keystore. Solution: Argon2id-derived encryption key protects private keys in IndexedDB. Passphrase entered per session, held in memory only. Security downgrade vs native—documented clearly to users. See `TRD.md §3`.
 
 ## Session Log
 ### 2026-07-28 (Session 1 - Documentation)
@@ -353,3 +357,37 @@ Per `docs/Phases.md` and `rules.md §1`, security-first means no skipping crypto
 2. Test on Android device once Metro is working
 3. Configure react-native-camera for QR scanning
 4. Phase 5 or address Phase 1 crypto validation
+
+### 2026-08-01 (Session 8 - Major Architectural Pivot: React Native → Web + Onion Routing)
+**Completed:**
+- ✅ **Platform pivot decision**: Moved from React Native mobile app to React web app for broader accessibility, simpler crypto integration, and onion routing feasibility
+- ✅ **Complete documentation rewrite**:
+  - TRD.md: Replaced RN stack with React+Vite, libsodium.js WASM, IndexedDB+Dexie, onion-routed WSS relays, browser WebRTC. Added passphrase key storage, onion routing architecture, threat model transparency.
+  - PRD.md: Added Design Principles (§2.5) with blockchain isolation as architectural commitment. Updated all features for web. Added honest threat model section (§11).
+  - Architecture.md: Complete rewrite with onion routing layer, threat model & anonymity boundaries, blockchain isolation architecture, migration section.
+- ✅ **ADR 001 - Onion Routing**: Comprehensive architecture decision record for 3-hop application-layer onion routing. Documents hop count, relay roles, key exchange, selection strategy, offline delivery, threat model, alternatives. NEW protocol composition requiring security audit per rules.md.
+- ✅ **Blockchain isolation enforcement**: Code-level (lint rules, separate routes), UI-level (separate "Wallet & Identity" section), data-level (Messaging ID crypto-derived).
+- ✅ **React Native archive**: Documented in archive/README.md. Mobile implementation preserved as reference (apps/mobile → archive/mobile-rn pending file handle release).
+
+**Architectural decisions this session**:
+1. Web-first platform: React + Vite instead of React Native
+2. Onion routing for metadata protection: 3-hop circuit prevents single relay from seeing sender IP + destination
+3. Blockchain isolation by construction: Zero blockchain in default messaging flow
+4. Passphrase-based key storage: Argon2id-derived key encrypts IndexedDB (no hardware keystore in browser)
+5. Honest threat model: Documentation clearly states limitations (global passive adversary, compromised Guard, etc.)
+
+**Trade-offs accepted**:
+- No hardware keystore (passphrase-based) - user responsible for passphrase strength
+- No native push notifications (tab must be open V1.0; Service Worker V2.0)
+- No biometric unlock (browser constraint)
+- Onion routing adds 3-5× latency (200-400ms) - acceptable for metadata protection
+- Not Tor-level anonymity (application-layer, smaller relay network) - documented honestly
+
+**Phase 0 exit criteria** (next):
+1. Create web client structure (apps/web/ with React + Vite)
+2. Prototype onion routing client (circuit building and message wrapping)
+3. Deploy 3 test relays (Guard, Middle, Exit)
+4. Measure latency/overhead (target: <1s p95)
+5. Go/No-Go decision based on performance
+
+**What's next**: Begin Phase 0 spike - create web client, implement onion routing prototype, measure performance.

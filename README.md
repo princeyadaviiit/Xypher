@@ -1,91 +1,64 @@
 # CipherChat
 
-A decentralized, end-to-end encrypted messaging platform with no phone numbers, no email, and no centralized account database.
+Decentralized, end-to-end encrypted messaging platform with onion-routed metadata protection.
 
-## Project Status
+## Platform: Web
 
-**Phase 0 — Foundations & Technical Spikes** (In Progress)
+Rebuilt as a web application (React + Vite) for maximum accessibility and metadata protection.
 
-This project is in early development. See `docs/Phases.md` for the complete roadmap.
+**Previous React Native implementation archived in `archive/mobile-rn/`.**
 
-## Architecture
-
-See `docs/Architecture.md` for the complete system architecture.
-
-```
-cipherchat/
-├── apps/
-│   └── mobile/           # React Native app (iOS/Android)
-├── packages/
-│   ├── protocol/         # Message envelope schema, shared types
-│   ├── crypto-core/      # Native libsodium bridge
-│   └── ui-kit/          # Shared design system
-├── contracts/           # Smart contracts (identity registry)
-├── relay-node/          # P2P relay node configs
-└── docs/               # All project documentation
-```
-
-## Tech Stack
-
-- **Client**: React Native (TypeScript strict mode)
-- **Crypto**: libsodium (native bridge)
-- **P2P**: go-waku/nwaku (native bridge) or WebSocket relay for MVP
-- **Storage**: SQLite with encryption at rest
-- **Blockchain**: Polygon/Base (identity registry only)
-
-## Documentation
-
-- `docs/PRD.md` — Product requirements
-- `docs/TRD.md` — Technical requirements
-- `docs/Architecture.md` — System architecture
-- `docs/Phases.md` — Development phases
-- `docs/rules.md` — Engineering conventions
-- `docs/memory.md` — Project state tracking
-- `CLAUDE.md` — AI assistant instructions
-
-## Development
-
-### Prerequisites
-
-- Node.js ≥ 22.11.0
-- npm ≥ 10.0.0
-- For mobile development: Xcode (iOS) or Android Studio (Android)
-
-### Setup
+## Quick Start
 
 ```bash
 # Install dependencies
 npm install
 
-# Run mobile app
-npm run mobile
+# Start web dev server
+npm run web
 
-# Run on specific platform
-npm run mobile:ios
-npm run mobile:android
-
-# Lint all packages
-npm run lint
-
-# Type check all packages
-npm run typecheck
-
-# Run tests
-npm test
+# Build for production
+npm run web:build
 ```
 
-### Monorepo Structure
+## Project Structure
 
-This is a npm workspaces monorepo. Each package in `apps/` and `packages/` is independently versioned.
+```
+cipherchat/
+├── apps/
+│   └── web/                   # React + Vite web app
+├── packages/
+│   ├── protocol/              # Message envelope schema, shared types
+│   └── crypto-core/           # Double Ratchet logic
+├── docs/
+│   ├── PRD.md                 # Product requirements
+│   ├── TRD.md                 # Technical requirements
+│   ├── Architecture.md        # System architecture
+│   └── adr/001-onion-routing.md
+└── archive/
+    └── mobile-rn/             # Archived React Native implementation
+```
 
-## Security
+## Key Features
 
-This is a security- and privacy-critical application. See `docs/rules.md` §4 for cryptography rules:
+- **End-to-end encryption** with Double Ratchet
+- **Onion routing** for metadata protection (3-hop circuit)
+- **No phone number or email** required
+- **Blockchain features isolated** and optional
+- **Works in any modern browser**
 
-- ⚠️ **Never implement custom crypto primitives**
-- ⚠️ **Never log key material or plaintext**
-- ⚠️ **All crypto changes require two reviewer approvals**
+## Tech Stack
 
-## License
+React + Vite + TypeScript + libsodium.js (WASM) + IndexedDB + Onion-routed WebSocket relays
 
-TBD
+## Documentation
+
+See `docs/` for complete specifications:
+- `PRD.md` - Product requirements
+- `TRD.md` - Technical requirements  
+- `Architecture.md` - System architecture with threat model
+- `adr/001-onion-routing.md` - Onion routing specification
+
+## Status
+
+**Phase 0** - Documentation complete, web client foundation created, ready for implementation.

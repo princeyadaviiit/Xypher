@@ -3,12 +3,13 @@
   "version": "0.0.1",
   "private": true,
   "workspaces": [
+    "apps/web",
     "packages/*"
   ],
   "scripts": {
-    "mobile": "npm run start --workspace=@cipherchat/mobile",
-    "mobile:android": "npm run android --workspace=@cipherchat/mobile",
-    "mobile:ios": "npm run ios --workspace=@cipherchat/mobile",
+    "web": "npm run dev --workspace=@cipherchat/web",
+    "web:build": "npm run build --workspace=@cipherchat/web",
+    "web:preview": "npm run preview --workspace=@cipherchat/web",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
