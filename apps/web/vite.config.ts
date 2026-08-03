@@ -2,23 +2,38 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
-      '@cipherchat/protocol': path.resolve(__dirname, '../../packages/protocol/src'),
     },
   },
   optimizeDeps: {
     exclude: ['libsodium-wrappers'],
-  },
-  build: {
-    target: 'esnext',
-    sourcemap: true,
+    esbuildOptions: {
+      target: 'esnext',
+    },
   },
   server: {
     port: 3000,
+    host: true,
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: true,
+    commonjsOptions: {
+      include: [/libsodium-wrappers/, /node_modules/],
+      transformMixedEsModules: true,
+    },
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'state': ['zustand', '@tanstack/react-query'],
+          'db': ['dexie', 'dexie-react-hooks'],
+        },
+      },
+    },
   },
 })
