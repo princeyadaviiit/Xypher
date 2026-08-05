@@ -1,5 +1,5 @@
 /**
- * WebSocket Client for CipherChat Relay Network
+ * WebSocket Client for Xypher Relay Network
  *
  * Manages connection to relay server, handles message sending/receiving,
  * and provides offline queue functionality.

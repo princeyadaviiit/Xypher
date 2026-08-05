@@ -130,6 +130,27 @@
   color: var(--color-primary);
 }
 
+.deleteButton {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.deleteButton:hover {
+  background-color: #fee;
+  border-color: #fcc;
+  color: #c00;
+}
+
 .emptyState {
   flex: 1;
   display: flex;

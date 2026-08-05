@@ -90,9 +90,16 @@ export class NetworkService {
 
       // Find contact by messaging ID
       const contact = await db.contacts.where('messagingId').equals(from).first()
+
       if (!contact) {
         console.warn('Received message from unknown contact:', from)
-        // TODO: Handle contact request flow
+        console.warn('Both parties must add each other as contacts first')
+        // Cannot decrypt without contact's public key
+        return
+      }
+
+      if (!contact.publicKey) {
+        console.error('Contact has no public key - cannot decrypt')
         return
       }
 
@@ -103,9 +110,16 @@ export class NetworkService {
         .first()
 
       if (!conversation) {
-        console.warn('No conversation found for contact:', contact.id)
-        // TODO: Auto-create conversation on first message
-        return
+        console.log('Creating conversation for existing contact:', contact.id)
+        conversation = {
+          id: crypto.randomUUID(),
+          type: 'direct',
+          contactId: contact.id,
+          participants: [contact.id],
+          unreadCount: 0,
+          createdAt: Date.now(),
+        }
+        await db.conversations.add(conversation)
       }
 
       // Get current user's private key and identity

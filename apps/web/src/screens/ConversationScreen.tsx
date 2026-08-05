@@ -28,10 +28,10 @@ export const ConversationScreen = () => {
       loadConversation()
       loadMessages(true) // Show loader on initial load
 
-      // Poll for new messages every 1.5 seconds without showing loader
+      // Poll for new messages every 500ms for faster updates
       const pollInterval = setInterval(() => {
         loadMessages(false) // Silent refresh
-      }, 1500)
+      }, 500)
 
       // Cleanup interval on unmount
       return () => clearInterval(pollInterval)

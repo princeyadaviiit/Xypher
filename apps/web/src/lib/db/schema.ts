@@ -1,7 +1,7 @@
 import Dexie, { Table } from 'dexie'
 import type { Identity, Contact, Conversation, Message, Session } from '../../types'
 
-export class CipherChatDB extends Dexie {
+export class XypherDB extends Dexie {
   identities!: Table<Identity>
   contacts!: Table<Contact>
   conversations!: Table<Conversation>
@@ -9,7 +9,7 @@ export class CipherChatDB extends Dexie {
   sessions!: Table<Session>
 
   constructor() {
-    super('CipherChatDB')
+    super('XypherDB')
 
     // Version 1: Initial schema
     this.version(1).stores({
@@ -48,4 +48,4 @@ export class CipherChatDB extends Dexie {
   }
 }
 
-export const db = new CipherChatDB()
+export const db = new XypherDB()

@@ -126,7 +126,7 @@ export const OnboardingScreen = () => {
             </svg>
           </div>
 
-          <h1 className={styles.title}>Welcome to CipherChat</h1>
+          <h1 className={styles.title}>Welcome to Xypher</h1>
           <p className={styles.subtitle}>
             Your privacy-first, decentralized messaging platform
           </p>
@@ -185,7 +185,7 @@ export const OnboardingScreen = () => {
     return (
       <div className={styles.container}>
         <div className={styles.content}>
-          <h1 className={styles.title}>Welcome to CipherChat</h1>
+          <h1 className={styles.title}>Welcome to Xypher</h1>
           <p className={styles.subtitle}>
             {hasExistingIdentity
               ? 'Choose an option to continue'

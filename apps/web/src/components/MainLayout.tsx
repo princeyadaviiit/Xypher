@@ -16,7 +16,7 @@ export const MainLayout = () => {
       {/* Sidebar Navigation */}
       <nav className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
-          <h1 className={styles.logo}>CipherChat</h1>
+          <h1 className={styles.logo}>Xypher</h1>
         </div>
 
         <div className={styles.navLinks}>

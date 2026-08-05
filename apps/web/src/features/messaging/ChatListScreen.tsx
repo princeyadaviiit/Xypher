@@ -12,7 +12,7 @@
 export function ChatListScreen() {
   return (
     <div style={{ padding: '2rem' }}>
-      <h1>CipherChat</h1>
+      <h1>Xypher</h1>
       <p style={{ color: '#888', marginBottom: '2rem' }}>
         Decentralized messaging with onion-routed metadata protection
       </p>

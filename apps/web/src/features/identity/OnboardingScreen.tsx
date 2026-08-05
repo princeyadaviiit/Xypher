@@ -25,7 +25,7 @@ export function OnboardingScreen() {
       padding: '2rem',
       textAlign: 'center'
     }}>
-      <h1>Welcome to CipherChat</h1>
+      <h1>Welcome to Xypher</h1>
       <p style={{ maxWidth: '600px', margin: '1rem 0' }}>
         Decentralized, end-to-end encrypted messaging with metadata protection.
       </p>
