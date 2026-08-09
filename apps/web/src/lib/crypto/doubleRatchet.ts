@@ -105,21 +105,53 @@ export async function ratchetDecrypt(
   console.log('[Ratchet] DECRYPT - receivingChainKey (first 8):', Array.from(state.receivingChainKey.slice(0, 8)))
   console.log('[Ratchet] DECRYPT - incoming messageNumber:', messageNumber)
 
+  // Validate message number sequence
+  if (messageNumber < state.receiveMessageNumber) {
+    console.error('[Ratchet] Message number too old - already processed')
+    throw new Error(`Message ${messageNumber} already processed (expected ${state.receiveMessageNumber})`)
+  }
+
+  // Handle skipped messages (advance chain without storing keys for simplicity in Phase 1)
+  let currentChainKey = state.receivingChainKey
+  let skippedCount = 0
+
+  while (state.receiveMessageNumber < messageNumber) {
+    console.warn(`[Ratchet] Skipping message ${state.receiveMessageNumber} to catch up to ${messageNumber}`)
+    const { nextChainKey } = await kdfChain(currentChainKey)
+    currentChainKey = nextChainKey
+    state.receiveMessageNumber++
+    skippedCount++
+  }
+
+  if (skippedCount > 0) {
+    console.warn(`[Ratchet] Skipped ${skippedCount} messages - chain advanced`)
+    state.receivingChainKey = currentChainKey
+  }
+
   // Derive message key from chain key
   const { messageKey, nextChainKey } = await kdfChain(state.receivingChainKey)
 
   console.log('[Ratchet] DECRYPT - derived messageKey (first 8):', Array.from(messageKey.slice(0, 8)))
 
   // Decrypt with message key
-  const decrypted = sodium.crypto_secretbox_open_easy(
-    sodium.from_base64(ciphertext),
-    sodium.from_base64(nonce),
-    messageKey
-  )
+  let decrypted: Uint8Array | null
+  try {
+    decrypted = sodium.crypto_secretbox_open_easy(
+      sodium.from_base64(ciphertext),
+      sodium.from_base64(nonce),
+      messageKey
+    )
+  } catch (error) {
+    console.error('[Ratchet] DECRYPT FAILED - crypto_secretbox_open_easy threw error:', error)
+    throw new Error('Decryption failed - key mismatch or corrupted data')
+  }
 
   if (!decrypted) {
     console.error('[Ratchet] DECRYPT FAILED - keys did not match')
-    throw new Error('Failed to decrypt message')
+    console.error('[Ratchet] Expected receiveMessageNumber:', state.receiveMessageNumber)
+    console.error('[Ratchet] This usually means sessions are out of sync')
+    console.error('[Ratchet] Try: window.debugService.clearSessions() on BOTH devices')
+    throw new Error('Failed to decrypt message - session out of sync')
   }
 
   console.log('[Ratchet] DECRYPT SUCCESS')

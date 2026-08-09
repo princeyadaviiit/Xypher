@@ -3,7 +3,6 @@ import type { Message, Conversation } from '../../types'
 import { getOrCreateSession, updateSession, encryptMessageContent } from './sessionService'
 import { useAuthStore } from '../../store/authStore'
 import { getContactById } from './contactService'
-import { sodium } from '../crypto/sodium'
 import { getNetworkService } from '../network/networkService'
 import type { EncryptedPayload } from '../network/messageEnvelope'
 
@@ -130,6 +129,20 @@ async function decryptMessage(encryptedMessage: Message): Promise<Message> {
     return encryptedMessage
   }
 
+  // CRITICAL FIX: Skip if already decrypted (content doesn't look like base64)
+  // Base64 is alphanumeric + / + = and typically long with no spaces
+  if (encryptedMessage.content && !encryptedMessage.content.includes('[Decryption failed]')) {
+    // Check if content looks like base64 (encrypted) or plaintext (already decrypted)
+    const looksLikeBase64 = /^[A-Za-z0-9+/]+=*$/.test(encryptedMessage.content) &&
+                            encryptedMessage.content.length > 20
+
+    if (!looksLikeBase64) {
+      // Already plaintext - don't decrypt again!
+      console.log('[Decrypt] Message already decrypted, skipping')
+      return encryptedMessage
+    }
+  }
+
   // Get conversation to find contact
   const conversation = await db.conversations.get(encryptedMessage.conversationId)
   if (!conversation || !conversation.contactId) {
@@ -156,6 +169,8 @@ async function decryptMessage(encryptedMessage: Message): Promise<Message> {
     return encryptedMessage
   }
 
+  console.log('[Decrypt] Attempting to decrypt message:', encryptedMessage.id)
+
   try {
     // Get session with proper role determination
     const { sessionId, ratchetState } = await getOrCreateSession(
@@ -176,6 +191,13 @@ async function decryptMessage(encryptedMessage: Message): Promise<Message> {
 
     // Update session with new ratchet state
     await updateSession(sessionId, ratchetState)
+
+    // CRITICAL: Update the message in DB with plaintext so we don't decrypt again
+    await db.messages.update(encryptedMessage.id, {
+      content: plaintextContent
+    })
+
+    console.log('[Decrypt] Message decrypted successfully')
 
     // Return message with decrypted content
     return {
